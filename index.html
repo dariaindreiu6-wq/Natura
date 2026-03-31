@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --green-deep: #1a2e1a;
+    --green-mid: #2d5a27;
+    --green-light: #4a8c3f;
+    --green-fresh: #6abf69;
+    --gold: #c8a84b;
+    --cream: #f5f0e8;
+    --earth: #8b6914;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Cormorant Garamond', serif;
+    background: var(--green-deep);
+    color: var(--cream);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--green-fresh);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    overflow: hidden;
+    text-align: center;
+    padding: 2rem;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(74,140,63,0.35) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 80% at 20% 100%, rgba(45,90,39,0.5) 0%, transparent 60%),
+      linear-gradient(180deg, #0a1a0a 0%, #1a2e1a 40%, #0d1f0d 100%);
+    z-index: 0;
+  }
+  .particles { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .particle {
+    position: absolute;
+    background: var(--green-fresh);
+    border-radius: 50%;
+    opacity: 0;
+    animation: float-up linear infinite;
+  }
+  @keyframes float-up {
+    0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+    10%  { opacity: 0.7; }
+    90%  { opacity: 0.3; }
+    100% { transform: translateY(-10vh) translateX(60px) scale(1.5); opacity: 0; }
+  }
+  .trees {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 45%; z-index: 2; pointer-events: none;
+  }
+  .hero-content { position: relative; z-index: 3; }
+  .hero-eyebrow {
+    font-size: 0.85rem; letter-spacing: 0.4em;
+    text-transform: uppercase; color: var(--gold);
+    opacity: 0; animation: fadeUp 1s ease 0.3s forwards;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 10vw, 8rem);
+    font-weight: 700; line-height: 0.9; margin: 1rem 0;
+    opacity: 0; animation: fadeUp 1s ease 0.6s forwards;
+  }
+  .hero-title em { font-style: italic; color: var(--green-fresh); display: block; }
+  .hero-sub {
+    font-size: 1.2rem; font-weight: 300; max-width: 480px;
+    margin: 1.5rem auto 2.5rem; line-height: 1.7;
+    color: rgba(245,240,232,0.75);
+    opacity: 0; animation: fadeUp 1s ease 0.9s forwards;
+  }
+  .hero-scroll {
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    opacity: 0; animation: fadeUp 1s ease 1.2s forwards;
+    color: var(--gold); font-size: 0.8rem;
+    letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer;
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: pulse-line 2s ease-in-out infinite;
+  }
+  @keyframes pulse-line {
+    0%, 100% { transform: scaleY(1); opacity: 1; }
+    50%       { transform: scaleY(0.6); opacity: 0.4; }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1.5rem 3rem;
+    display: flex; justify-content: space-between; align-items: center;
+    backdrop-filter: blur(10px);
+    background: rgba(10,26,10,0.7);
+    border-bottom: 1px solid rgba(106,191,105,0.1);
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; color: var(--green-fresh); letter-spacing: 0.05em;
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: rgba(245,240,232,0.7); text-decoration: none;
+    font-size: 0.85rem; letter-spacing: 0.15em; text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  /* SECTIONS */
+  section { padding: 6rem 2rem; }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  /* ABOUT */
+  .about {
+    background: linear-gradient(135deg, #0d1f0d 0%, #1a2e1a 100%);
+    position: relative; overflow: hidden;
+  }
+  .about::before {
+    content: '';
+    position: absolute; top: -100px; right: -100px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(74,140,63,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+  .section-label {
+    font-size: 0.75rem; letter-spacing: 0.4em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.1; margin-bottom: 1.5rem;
+  }
+  .section-title em { font-style: italic; color: var(--green-fresh); }
+  .section-body {
+    font-size: 1.1rem; line-height: 1.9;
+    color: rgba(245,240,232,0.75); font-weight: 300;
+  }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; }
+  .stat-card {
+    border: 1px solid rgba(106,191,105,0.2); padding: 1.5rem;
+    position: relative; overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .stat-card::before {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, var(--green-fresh), var(--gold));
+    transform: scaleX(0); transform-origin: left; transition: transform 0.4s ease;
+  }
+  .stat-card:hover::before { transform: scaleX(1); }
+  .stat-card:hover { border-color: rgba(106,191,105,0.5); transform: translateY(-3px); }
+  .stat-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem; color: var(--green-fresh); display: block;
+  }
+  .stat-label { font-size: 0.8rem; letter-spacing: 0.1em; color: rgba(245,240,232,0.6); }
+
+  /* ELEMENTS */
+  .elements { background: #0a1a0a; }
+  .elements-title { text-align: center; margin-bottom: 4rem; }
+  .elements-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5px; }
+  .elem-card { position: relative; aspect-ratio: 1; overflow: hidden; cursor: pointer; }
+  .elem-card:first-child { grid-column: span 2; aspect-ratio: 2/1; }
+  .elem-bg { position: absolute; inset: 0; transition: transform 0.6s ease; }
+  .elem-card:hover .elem-bg { transform: scale(1.07); }
+  .elem-bg-forest   { background: linear-gradient(135deg, #1a3a1a, #2d5a27, #4a8c3f); }
+  .elem-bg-ocean    { background: linear-gradient(135deg, #0a1f3a, #1a3a5a, #2d6a8c); }
+  .elem-bg-mountain { background: linear-gradient(135deg, #2a2a1a, #4a4a2a, #6a6a3f); }
+  .elem-bg-desert   { background: linear-gradient(135deg, #3a2a0a, #6a4a1a, #8c6a2d); }
+  .elem-bg-tundra   { background: linear-gradient(135deg, #1a2a3a, #2a3a4a, #3a4a5a); }
+  .elem-emoji {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -60%); font-size: 4rem;
+    filter: drop-shadow(0 4px 20px rgba(0,0,0,0.5));
+    transition: transform 0.4s ease; z-index: 1;
+  }
+  .elem-card:first-child .elem-emoji { font-size: 5rem; }
+  .elem-card:hover .elem-emoji { transform: translate(-50%, -65%) scale(1.1); }
+  .elem-info {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 2rem 1.5rem 1.5rem;
+    background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); z-index: 1;
+  }
+  .elem-name { font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: 0.3rem; }
+  .elem-card:first-child .elem-name { font-size: 2rem; }
+  .elem-desc { font-size: 0.85rem; color: rgba(245,240,232,0.7); font-weight: 300; }
+
+  /* QUOTE */
+  .quote-section {
+    background: var(--green-mid); position: relative;
+    overflow: hidden; text-align: center; padding: 5rem 2rem;
+  }
+  .quote-section::before {
+    content: '\201C';
+    position: absolute; top: -1rem; left: 5%;
+    font-family: 'Playfair Display', serif;
+    font-size: 20rem; color: rgba(255,255,255,0.04); line-height: 1; pointer-events: none;
+  }
+  .quote-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.5rem, 3vw, 2.5rem); font-style: italic;
+    max-width: 700px; margin: 0 auto 1.5rem; line-height: 1.4;
+    position: relative; z-index: 1;
+  }
+  .quote-author { font-size: 0.85rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); }
+
+  /* FACTS */
+  .facts { background: linear-gradient(180deg, #0a1a0a, #1a2e1a); text-align: center; }
+  .facts-inner { max-width: 800px; margin: 0 auto; }
+  .facts-subtitle { margin-bottom: 3rem; }
+  .fact-list { list-style: none; }
+  .fact-item {
+    display: flex; align-items: flex-start; gap: 1.5rem;
+    padding: 2rem 0; border-bottom: 1px solid rgba(106,191,105,0.1);
+    text-align: left; transition: background 0.3s, padding-left 0.3s;
+  }
+  .fact-item:hover { background: rgba(106,191,105,0.04); padding-left: 1rem; }
+  .fact-num {
+    font-family: 'Playfair Display', serif; font-size: 3rem;
+    color: rgba(106,191,105,0.25); line-height: 1; min-width: 60px; font-style: italic;
+  }
+  .fact-text { flex: 1; }
+  .fact-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 0.5rem; }
+  .fact-body { font-size: 1rem; color: rgba(245,240,232,0.65); font-weight: 300; line-height: 1.7; }
+
+  /* PROTECT */
+  .protect { background: #0a1a0a; }
+  .protect-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin-top: 3rem; }
+  .protect-card {
+    background: rgba(26,46,26,0.6); padding: 2.5rem 2rem;
+    border-top: 2px solid transparent;
+    transition: border-color 0.3s, background 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .protect-card::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(106,191,105,0.08), transparent 70%);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .protect-card:hover { border-color: var(--green-fresh); background: rgba(26,46,26,0.9); }
+  .protect-card:hover::after { opacity: 1; }
+  .protect-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+  .protect-title { font-family: 'Playfair Display', serif; font-size: 1.25rem; margin-bottom: 0.75rem; }
+  .protect-text { font-size: 0.95rem; color: rgba(245,240,232,0.65); line-height: 1.7; font-weight: 300; }
+
+  /* FOOTER */
+  footer {
+    background: #050e05; padding: 3rem 2rem; text-align: center;
+    border-top: 1px solid rgba(106,191,105,0.1);
+  }
+  .footer-logo { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--green-fresh); margin-bottom: 0.5rem; }
+  .footer-text { font-size: 0.85rem; color: rgba(245,240,232,0.4); letter-spacing: 0.1em; }
+
+  /* REVEAL */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .elements-grid { grid-template-columns: 1fr 1fr; }
+    .elem-card:first-child { grid-column: span 2; }
+    .protect-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <div class="nav-logo">🌿 Natura</div>
+  <ul class="nav-links">
+    <li><a href="#about">Despre</a></li>
+    <li><a href="#elements">Ecosisteme</a></li>
+    <li><a href="#facts">Fapte</a></li>
+    <li><a href="#protect">Protecție</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="particles" id="particles"></div>
+  <svg class="trees" viewBox="0 0 1400 300" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+    <g fill="#1a3a1a" opacity="0.6">
+      <polygon points="200,300 240,180 280,300"/>
+      <polygon points="220,300 260,140 300,300"/>
+      <polygon points="900,300 950,160 1000,300"/>
+      <polygon points="920,300 970,120 1020,300"/>
+      <polygon points="1200,300 1240,170 1280,300"/>
+      <polygon points="50,300 90,200 130,300"/>
+      <polygon points="1300,300 1350,150 1400,300"/>
+    </g>
+    <g fill="#2d5a27" opacity="0.8">
+      <polygon points="0,300 60,140 120,300"/>
+      <polygon points="100,300 170,100 240,300"/>
+      <polygon points="320,300 380,130 440,300"/>
+      <polygon points="600,300 660,90 720,300"/>
+      <polygon points="700,300 770,110 840,300"/>
+      <polygon points="1050,300 1110,100 1170,300"/>
+      <polygon points="1250,300 1320,120 1400,300"/>
+    </g>
+    <g fill="#1a2e1a">
+      <polygon points="-20,300 60,80 140,300"/>
+      <polygon points="130,300 220,60 310,300"/>
+      <polygon points="450,300 540,70 630,300"/>
+      <polygon points="760,300 860,50 960,300"/>
+      <polygon points="980,300 1070,80 1160,300"/>
+      <polygon points="1150,300 1250,65 1350,300"/>
+      <rect x="0" y="270" width="1400" height="30"/>
+    </g>
+  </svg>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Descoperă frumusețea planetei</p>
+    <h1 class="hero-title">
+      Lumea<br>
+      <em>Naturii</em>
+    </h1>
+    <p class="hero-sub">
+      De la păduri ancestrale la oceane fără fund — natura este cea mai grandioasă operă de artă care a existat vreodată.
+    </p>
+    <div class="hero-scroll" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">
+      <span>Explorează</span>
+      <div class="scroll-line"></div>
+    </div>
+  </div>
+</div>
+
+<section class="about" id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="reveal">
+        <p class="section-label">Despre natură</p>
+        <h2 class="section-title">Planeta noastră,<br><em>căminul nostru</em></h2>
+        <p class="section-body">
+          Natura cuprinde tot ceea ce există în afara creației umane — de la cel mai mic organism unicelular până la cele mai înalte lanțuri muntoase. Este un sistem viu, interconectat și fragil, care susține fiecare formă de viață pe Pământ.
+        </p>
+        <p class="section-body" style="margin-top:1rem;">
+          Fiecare pădure respiră, fiecare râu curge cu un scop, fiecare animal joacă un rol esențial în echilibrul ecosistemelor. Înțelegerea acestei complexități este primul pas spre protejarea ei.
+        </p>
+      </div>
+      <div class="reveal" style="transition-delay:0.2s">
+        <div class="stat-grid">
+          <div class="stat-card">
+            <span class="stat-number">8.7M</span>
+            <span class="stat-label">Specii pe Pământ</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-number">71%</span>
+            <span class="stat-label">Suprafața acoperită de apă</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-number">3T</span>
+            <span class="stat-label">Copaci pe glob</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-number">500+</span>
+            <span class="stat-label">Tipuri de ecosisteme</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="elements" id="elements">
+  <div class="container">
+    <div class="elements-title reveal">
+      <p class="section-label">Ecosisteme</p>
+      <h2 class="section-title">Marile <em>lumi</em> ale naturii</h2>
+    </div>
+    <div class="elements-grid reveal">
+      <div class="elem-card">
+        <div class="elem-bg elem-bg-forest"></div>
+        <div class="elem-emoji">🌲</div>
+        <div class="elem-info">
+          <div class="elem-name">Pădurile</div>
+          <div class="elem-desc">Plămânii Pământului — produc 28% din oxigenul global și adăpostesc 80% din speciile terestre</div>
+        </div>
+      </div>
+      <div class="elem-card">
+        <div class="elem-bg elem-bg-ocean"></div>
+        <div class="elem-emoji">🌊</div>
+        <div class="elem-info">
+          <div class="elem-name">Oceanele</div>
+          <div class="elem-desc">Acoperă 71% din suprafața Pământului și reglează clima globală</div>
+        </div>
+      </div>
+      <div class="elem-card">
+        <div class="elem-bg elem-bg-mountain"></div>
+        <div class="elem-emoji">🏔️</div>
+        <div class="elem-info">
+          <div class="elem-name">Munții</div>
+          <div class="elem-desc">Rezervoare naturale de apă dulce pentru miliarde de oameni</div>
+        </div>
+      </div>
+      <div class="elem-card">
+        <div class="elem-bg elem-bg-desert"></div>
+        <div class="elem-emoji">🌵</div>
+        <div class="elem-info">
+          <div class="elem-name">Deșerturile</div>
+          <div class="elem-desc">Ecosisteme extreme ce acoperă 33% din uscatul planetei</div>
+        </div>
+      </div>
+      <div class="elem-card">
+        <div class="elem-bg elem-bg-tundra"></div>
+        <div class="elem-emoji">❄️</div>
+        <div class="elem-info">
+          <div class="elem-name">Tundra arctică</div>
+          <div class="elem-desc">Termostatul Pământului — reglează temperatura globală prin reflectarea luminii solare</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="quote-section reveal">
+  <blockquote>
+    <p class="quote-text">„În fiecare plimbare prin natură, omul primește mult mai mult decât caută."</p>
+    <cite class="quote-author">— John Muir, naturalist</cite>
+  </blockquote>
+</div>
+
+<section class="facts" id="facts">
+  <div class="facts-inner">
+    <div class="reveal">
+      <p class="section-label">Știai că?</p>
+      <h2 class="section-title facts-subtitle">Fapte <em>fascinante</em> despre natură</h2>
+    </div>
+    <ul class="fact-list">
+      <li class="fact-item reveal">
+        <span class="fact-num">01</span>
+        <div class="fact-text">
+          <div class="fact-title">Copacii comunică între ei</div>
+          <div class="fact-body">Prin rețele de fungi din sol numite „wood wide web", copacii dintr-o pădure își transmit nutrienți și semnale de alarmă când sunt atacați de insecte.</div>
+        </div>
+      </li>
+      <li class="fact-item reveal" style="transition-delay:0.1s">
+        <span class="fact-num">02</span>
+        <div class="fact-text">
+          <div class="fact-title">Oceanul produce jumătate din oxigenul nostru</div>
+          <div class="fact-body">Fitoplanctonul oceanic produce între 50-80% din oxigenul Pământului — mult mai mult decât toate pădurile la un loc.</div>
+        </div>
+      </li>
+      <li class="fact-item reveal" style="transition-delay:0.2s">
+        <span class="fact-num">03</span>
+        <div class="fact-text">
+          <div class="fact-title">O singură frunză este o fabrică minusculă</div>
+          <div class="fact-body">O frunză de copac conține sute de milioane de cloroplaste care transformă lumina solară în energie chimică prin fotosinteză în fiecare secundă.</div>
+        </div>
+      </li>
+      <li class="fact-item reveal" style="transition-delay:0.3s">
+        <span class="fact-num">04</span>
+        <div class="fact-text">
+          <div class="fact-title">Cel mai bătrân organism viu are 5.000 de ani</div>
+          <div class="fact-body">Pinus longaeva „Methuselah" din California este un copac care a încolțit în urmă cu aproximativ 4.855 de ani, în timpul Egiptului Antic.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="protect" id="protect">
+  <div class="container">
+    <div class="reveal" style="text-align:center; margin-bottom:1rem;">
+      <p class="section-label">Acțiuni</p>
+      <h2 class="section-title">Cum <em>protejăm</em> natura</h2>
+    </div>
+    <div class="protect-grid reveal">
+      <div class="protect-card">
+        <div class="protect-icon">🌱</div>
+        <div class="protect-title">Plantează copaci</div>
+        <div class="protect-text">Un copac plantat azi va absorbi tone de CO₂ în deceniile următoare și va oferi habitat pentru zeci de specii de animale și insecte.</div>
+      </div>
+      <div class="protect-card">
+        <div class="protect-icon">♻️</div>
+        <div class="protect-title">Reciclează</div>
+        <div class="protect-text">Reciclând o tonă de hârtie salvezi 17 copaci maturi. Sortarea deșeurilor reduce dramatic poluarea solului și a apelor subterane.</div>
+      </div>
+      <div class="protect-card">
+        <div class="protect-icon">💧</div>
+        <div class="protect-title">Economisește apa</div>
+        <div class="protect-text">Doar 3% din apa Pământului este dulce și potabilă. Reducând consumul zilnic, protejăm râurile și lacurile pentru generațiile viitoare.</div>
+      </div>
+      <div class="protect-card">
+        <div class="protect-icon">🚲</div>
+        <div class="protect-title">Transport verde</div>
+        <div class="protect-text">Mersul pe bicicletă sau cu transportul în comun reduce semnificativ emisiile de CO₂ și ajută la combaterea schimbărilor climatice.</div>
+      </div>
+      <div class="protect-card">
+        <div class="protect-icon">🌍</div>
+        <div class="protect-title">Educație ecologică</div>
+        <div class="protect-text">Transmite dragostea pentru natură celor din jur. Copiii care cresc în contact cu natura devin adulți care o respectă și o protejează.</div>
+      </div>
+      <div class="protect-card">
+        <div class="protect-icon">🥗</div>
+        <div class="protect-title">Alimentație responsabilă</div>
+        <div class="protect-text">Reducerea consumului de carne și alegerea produselor locale scade amprenta de carbon și presiunea asupra ecosistemelor agricole.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">🌿 Natura</div>
+  <p class="footer-text">Pagină realizată de elev &nbsp;·&nbsp; Tema: Natura</p>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.transform = `translate(${mx - 6}px, ${my - 6}px)`;
+  });
+  (function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.transform = `translate(${rx - 18}px, ${ry - 18}px)`;
+    requestAnimationFrame(animRing);
+  })();
+
+  // Particles
+  const pc = document.getElementById('particles');
+  for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `left:${Math.random()*100}%;width:${Math.random()*4+1}px;height:${Math.random()*4+1}px;animation-duration:${Math.random()*10+8}s;animation-delay:${Math.random()*10}s;`;
+    pc.appendChild(p);
+  }
+
+  // Scroll reveal
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
